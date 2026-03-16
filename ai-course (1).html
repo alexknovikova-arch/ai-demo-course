@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI FUNDAMENTALS — Основы ИИ</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0812;
+  --bg2: #110e1c;
+  --surface: #16122a;
+  --surface2: #1e1838;
+  --border: rgba(180,120,255,0.1);
+  --border2: rgba(255,100,180,0.12);
+  --pink: #ff4fa3;
+  --violet: #b46fff;
+  --cyan: #00e5ff;
+  --gold: #ffd166;
+  --green: #00f5a0;
+  --red: #ff4d6d;
+  --text: #f0eafa;
+  --text-dim: #8a7aaa;
+  --text-muted: #3d3260;
+  --grad1: linear-gradient(135deg, #b46fff, #ff4fa3);
+  --grad2: linear-gradient(135deg, #00e5ff, #b46fff);
+  --grad3: linear-gradient(135deg, #ff4fa3, #ffd166);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(180,111,255,0.3); color: var(--text); }
+html, body { background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+body::after { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.025) 2px, rgba(0,0,0,0.025) 4px); pointer-events: none; z-index: 9998; }
+/* SIDEBAR */
+.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 256px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; overflow-y: auto; }
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--violet); }
+.logo-wrap { padding: 28px 22px 22px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+.logo-wrap::before { content: ''; position: absolute; width: 120px; height: 120px; background: radial-gradient(circle, rgba(180,111,255,0.2), transparent 70%); top: -30px; right: -20px; }
+.logo-main { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 1px; background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; }
+.logo-sub { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; }
+.nav-group { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.nav-group-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); padding: 0 22px 8px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 22px; cursor: pointer; transition: all 0.2s; font-size: 13px; color: var(--text-dim); border-left: 2px solid transparent; font-weight: 400; }
+.nav-item:hover { color: var(--text); background: rgba(180,111,255,0.05); }
+.nav-item.active { color: var(--pink); border-left-color: var(--pink); background: rgba(255,79,163,0.06); }
+.nav-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); width: 16px; flex-shrink: 0; }
+.nav-check { margin-left: auto; font-size: 11px; opacity: 0.6; }
+.progress-area { padding: 18px 22px; margin-top: auto; border-top: 1px solid var(--border); }
+.prog-row { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 1px; }
+.prog-track { height: 2px; background: var(--surface2); overflow: hidden; }
+.prog-fill { height: 100%; background: var(--grad1); transition: width 0.5s ease; }
+/* MAIN */
+.main { margin-left: 256px; min-height: 100vh; }
+.page { display: none; animation: pgIn 0.35s ease; }
+.page.active { display: block; }
+@keyframes pgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+/* HERO */
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 80px; position: relative; overflow: hidden; }
+.hero-mesh { position: absolute; inset: 0; background: radial-gradient(ellipse 600px 500px at 80% 20%, rgba(180,111,255,0.12) 0%, transparent 60%), radial-gradient(ellipse 400px 400px at 20% 80%, rgba(255,79,163,0.08) 0%, transparent 60%), radial-gradient(ellipse 300px 300px at 60% 60%, rgba(0,229,255,0.06) 0%, transparent 60%); pointer-events: none; }
+.hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(180,111,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(180,111,255,0.05) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+.hero-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 4px; color: var(--cyan); text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+.hero-tag::before { content: ''; width: 32px; height: 1px; background: var(--cyan); }
+.hero-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(64px, 9vw, 120px); line-height: 0.92; letter-spacing: -1px; margin-bottom: 8px; }
+.ht1 { color: var(--text); }
+.ht2 { background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-desc { font-size: 15px; color: var(--text-dim); max-width: 480px; line-height: 1.8; margin: 28px 0 44px; font-weight: 300; }
+.hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 44px; }
+.pill { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--border); background: rgba(180,111,255,0.05); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+.pill .pnum { font-size: 18px; font-family: 'Syne', sans-serif; font-weight: 700; color: var(--violet); }
+.btn-go { display: inline-flex; align-items: center; gap: 14px; padding: 16px 40px; background: var(--grad1); border: none; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 2px; color: #fff; text-transform: uppercase; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); transition: opacity 0.2s, transform 0.2s; }
+.btn-go:hover { opacity: 0.9; transform: translateY(-1px); }
+/* CONTENT */
+.wrap { max-width: 860px; padding: 64px 72px; }
+.mod-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 4px; color: var(--pink); text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.mod-tag::before { content: ''; width: 24px; height: 1px; background: var(--pink); }
+.mod-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 52px; letter-spacing: -1px; line-height: 1; color: var(--text); margin-bottom: 16px; }
+.mod-desc { font-size: 15px; color: var(--text-dim); line-height: 1.8; max-width: 580px; margin-bottom: 48px; font-weight: 300; }
+.rule { height: 1px; background: linear-gradient(90deg, rgba(180,111,255,0.4), transparent); margin: 40px 0; }
+h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; color: var(--text); margin: 36px 0 16px; letter-spacing: -0.3px; }
+h3 { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 16px; color: var(--text); margin: 22px 0 10px; }
+p { font-size: 14px; color: var(--text-dim); line-height: 1.85; margin-bottom: 16px; font-weight: 300; }
+ul, ol { list-style: none; padding: 0; }
+li { font-size: 14px; color: var(--text-dim); line-height: 1.75; padding: 4px 0 4px 22px; position: relative; font-weight: 300; }
+li::before { content: '▸'; position: absolute; left: 0; color: var(--violet); font-size: 11px; top: 6px; }
+/* CARDS */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap: 14px; margin: 24px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); padding: 22px; transition: all 0.25s; position: relative; overflow: hidden; }
+.card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(180,111,255,0.06), transparent 60%); opacity: 0; transition: opacity 0.25s; }
+.card:hover { border-color: rgba(180,111,255,0.35); transform: translateY(-2px); }
+.card:hover::before { opacity: 1; }
+.card-chip { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; }
+.card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--text); }
+.card-text { font-size: 13px; color: var(--text-dim); line-height: 1.7; font-weight: 300; }
+/* PERSON CARDS */
+.person-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 16px; margin: 28px 0; }
+.person-card { background: var(--surface); border: 1px solid var(--border); padding: 22px 18px; text-align: center; transition: all 0.25s; position: relative; overflow: hidden; }
+.person-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--grad1); transform: scaleX(0); transition: transform 0.3s; }
+.person-card:hover { border-color: rgba(255,79,163,0.3); }
+.person-card:hover::after { transform: scaleX(1); }
+.person-photo { width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 14px; overflow: hidden; border: 2px solid rgba(255,79,163,0.25); background: var(--surface2); position: relative; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: grayscale(20%) contrast(1.05); transition: filter 0.3s; }
+.person-card:hover .person-photo img { filter: grayscale(0%) contrast(1.1); }
+.person-photo .fb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 30px; background: linear-gradient(135deg, var(--surface2), var(--surface)); }
+.person-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 4px; color: var(--text); }
+.person-role { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--pink); letter-spacing: 1px; margin-bottom: 10px; line-height: 1.5; }
+.person-fact { font-size: 12px; color: var(--text-dim); line-height: 1.65; font-weight: 300; }
+/* TABLE */
+.tbl-wrap { overflow-x: auto; margin: 22px 0; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--violet); border-bottom: 1px solid var(--border); background: var(--surface); font-weight: 400; }
+td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid rgba(180,111,255,0.06); color: var(--text-dim); vertical-align: top; font-weight: 300; line-height: 1.6; }
+tr:hover td { background: rgba(180,111,255,0.03); }
+td strong { color: var(--text); font-weight: 500; }
+/* CALLOUT */
+.callout { border: 1px solid rgba(255,209,102,0.25); background: rgba(255,209,102,0.04); padding: 20px 24px; margin: 24px 0; }
+.callout-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; font-weight: 500; }
+.callout-text { font-size: 13px; color: var(--text-dim); line-height: 1.8; font-weight: 300; }
+.callout-text strong { color: var(--text); font-weight: 500; }
+/* TIP */
+.tip { border: 1px solid rgba(0,245,160,0.2); background: rgba(0,245,160,0.04); padding: 14px 18px; margin: 18px 0; font-size: 13px; color: var(--text-dim); line-height: 1.7; font-weight: 300; }
+.tip strong { color: var(--green); font-weight: 500; }
+/* CODE */
+.code-block { background: var(--bg); border: 1px solid var(--border); border-left: 2px solid var(--violet); padding: 20px 24px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.9; color: #c4b5fd; margin: 20px 0; overflow-x: auto; }
+.code-block .c { color: var(--text-muted); font-style: italic; }
+.code-block .k { color: var(--cyan); }
+.code-block .s { color: var(--gold); }
+.code-block .l { color: var(--green); font-weight: 500; }
+/* HIGHLIGHT */
+.hl { background: linear-gradient(135deg, rgba(180,111,255,0.08), rgba(0,229,255,0.05)); border: 1px solid var(--border); padding: 20px 24px; margin: 20px 0; font-size: 14px; color: var(--text-dim); line-height: 1.8; font-weight: 300; }
+.hl strong { color: var(--text); font-weight: 500; }
+/* PRACTICE */
+.practice { background: var(--surface); border: 1px solid rgba(180,111,255,0.3); padding: 28px; margin: 36px 0; position: relative; }
+.practice::before { content: 'ПРАКТИКА'; position: absolute; top: -11px; left: 20px; background: var(--violet); color: #0a0812; font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 3px; padding: 3px 12px; font-weight: 500; }
+.practice-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; margin-bottom: 10px; color: var(--text); }
+.practice-desc { font-size: 14px; color: var(--text-dim); line-height: 1.75; margin-bottom: 18px; font-weight: 300; }
+.steps { list-style: none; padding: 0; counter-reset: st; }
+.steps li { counter-increment: st; padding: 9px 0 9px 34px; border-bottom: 1px solid rgba(180,111,255,0.07); font-size: 13px; font-weight: 300; }
+.steps li:last-child { border-bottom: none; }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 10px; width: 22px; height: 22px; background: rgba(180,111,255,0.15); border: 1px solid rgba(180,111,255,0.3); color: var(--violet); font-family: 'JetBrains Mono', monospace; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.practice-result { margin-top: 16px; padding: 10px 14px; background: rgba(0,245,160,0.05); border: 1px solid rgba(0,245,160,0.18); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--green); letter-spacing: 1px; }
+/* TOOLS */
+.tool-card { background: var(--surface); border: 1px solid var(--border); padding: 20px; margin: 12px 0; display: grid; grid-template-columns: 52px 1fr auto; gap: 18px; align-items: start; transition: all 0.25s; }
+.tool-card:hover { border-color: rgba(0,229,255,0.25); }
+.tool-icon { width: 52px; height: 52px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; border: 1px solid var(--border); }
+.tool-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 3px; color: var(--text); }
+.tool-maker { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--cyan); letter-spacing: 1px; margin-bottom: 7px; }
+.tool-desc { font-size: 13px; color: var(--text-dim); line-height: 1.65; font-weight: 300; }
+.tool-use { font-size: 12px; color: var(--text-dim); margin-top: 8px; font-weight: 300; }
+.tool-use strong { color: var(--gold); font-weight: 500; }
+.badge { font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 4px 10px; letter-spacing: 1px; white-space: nowrap; align-self: start; font-weight: 400; }
+.b-free { background: rgba(0,245,160,0.1); color: var(--green); border: 1px solid rgba(0,245,160,0.25); }
+.b-paid { background: rgba(180,111,255,0.1); color: var(--violet); border: 1px solid rgba(180,111,255,0.25); }
+.b-both { background: rgba(255,209,102,0.08); color: var(--gold); border: 1px solid rgba(255,209,102,0.25); }
+.b-os { background: rgba(0,229,255,0.08); color: var(--cyan); border: 1px solid rgba(0,229,255,0.22); }
+/* TIMELINE */
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before { content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 1px; background: linear-gradient(to bottom, var(--violet), var(--pink), transparent); }
+.tl-item { position: relative; padding-bottom: 28px; }
+.tl-item::before { content: ''; position: absolute; left: -26px; top: 5px; width: 10px; height: 10px; background: var(--pink); border-radius: 50%; box-shadow: 0 0 8px rgba(255,79,163,0.5); }
+.tl-year { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 4px; }
+.tl-text { font-size: 14px; color: var(--text-dim); line-height: 1.75; font-weight: 300; }
+.tl-text strong { color: var(--text); font-weight: 500; }
+/* PROMPT BOXES */
+.prompt-box { background: var(--bg); border: 1px solid var(--border); padding: 18px 22px; margin: 14px 0; }
+.prompt-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+.prompt-lbl.bad { color: var(--red); }
+.prompt-lbl.good { color: var(--green); }
+.prompt-text { font-size: 14px; color: var(--text); line-height: 1.75; font-weight: 300; }
+.prompt-why { font-size: 12px; color: var(--text-muted); margin-top: 10px; font-style: italic; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+/* QUIZ */
+.quiz-prog { display: flex; gap: 3px; margin-bottom: 32px; }
+.qd { height: 2px; flex: 1; background: var(--surface2); transition: background 0.3s; }
+.qd.answered { background: var(--violet); }
+.qd.current { background: var(--pink); }
+.q-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); margin-bottom: 10px; letter-spacing: 2px; }
+.q-text { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.45; margin-bottom: 28px; color: var(--text); }
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.opt { background: var(--surface); border: 1px solid var(--border); padding: 14px 20px; cursor: pointer; font-size: 14px; transition: all 0.2s; display: flex; align-items: center; gap: 14px; color: var(--text-dim); font-weight: 300; }
+.opt:hover:not(.disabled) { border-color: rgba(180,111,255,0.5); color: var(--text); background: rgba(180,111,255,0.05); }
+.opt.selected { border-color: var(--violet); background: rgba(180,111,255,0.08); color: var(--text); }
+.opt.correct { border-color: var(--green); background: rgba(0,245,160,0.07); color: var(--text); }
+.opt.wrong { border-color: var(--red); background: rgba(255,77,109,0.07); color: var(--text); }
+.opt-letter { width: 26px; height: 26px; border: 1px solid var(--text-muted); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; flex-shrink: 0; transition: all 0.2s; }
+.opt.selected .opt-letter { background: var(--violet); border-color: var(--violet); color: #0a0812; }
+.opt.correct .opt-letter { background: var(--green); border-color: var(--green); color: #0a0812; }
+.opt.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+.feedback { padding: 14px 18px; margin-bottom: 22px; font-size: 13px; line-height: 1.7; display: none; font-weight: 300; }
+.feedback.show { display: block; }
+.feedback.ok { background: rgba(0,245,160,0.05); border: 1px solid rgba(0,245,160,0.2); color: var(--text-dim); }
+.feedback.fail { background: rgba(255,77,109,0.05); border: 1px solid rgba(255,77,109,0.2); color: var(--text-dim); }
+.feedback strong { color: var(--text); font-weight: 500; }
+/* BUTTONS */
+.btn { padding: 12px 28px; border: none; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px; transition: all 0.2s; text-transform: uppercase; }
+.btn-primary { background: var(--grad1); color: #fff; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+.btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--violet); color: var(--violet); }
+.nav-btns { display: flex; gap: 12px; margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--border); }
+/* RESULTS */
+.results { text-align: center; padding: 60px 32px; }
+.res-pct { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 110px; line-height: 1; letter-spacing: -3px; }
+.res-grade { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 4px; color: var(--text-dim); margin: 8px 0 36px; }
+.res-row { display: flex; justify-content: center; gap: 40px; margin: 28px 0; }
+.res-stat .rn { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 42px; }
+.res-stat .rl { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 2px; margin-top: 2px; }
+/* FINAL */
+.task-box { background: var(--surface); border: 1px solid rgba(255,209,102,0.25); padding: 32px; position: relative; margin: 32px 0; }
+.task-box::before { content: 'ФИНАЛЬНОЕ ЗАДАНИЕ'; position: absolute; top: -11px; left: 20px; background: var(--gold); color: #0a0812; font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 3px; padding: 3px 12px; font-weight: 500; }
+.deliverable { border-left: 2px solid rgba(255,209,102,0.4); padding: 12px 16px; margin: 14px 0; font-size: 13px; color: var(--text-dim); line-height: 1.75; font-weight: 300; }
+.deliverable strong { color: var(--gold); font-weight: 500; }
+/* CERT */
+.cert { border: 1px solid rgba(255,209,102,0.3); padding: 44px; text-align: center; background: linear-gradient(135deg, rgba(180,111,255,0.05), rgba(255,79,163,0.03)); position: relative; margin: 32px 0; overflow: hidden; }
+.cert::before { content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(180,111,255,0.08), transparent 70%); top: -100px; right: -60px; }
+.cert-label { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 5px; color: var(--text-muted); margin-bottom: 16px; }
+.cert-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -1px; background: var(--grad3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; }
+.cert-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 22px; font-weight: 300; line-height: 1.7; }
+.cert-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; color: var(--gold); }
+/* TAGS */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 3px 9px; border: 1px solid var(--border); color: var(--text-muted); letter-spacing: 1px; }
+.tag.v { border-color: rgba(180,111,255,0.3); color: var(--violet); }
+.tag.c { border-color: rgba(0,229,255,0.3); color: var(--cyan); }
+.tag.g { border-color: rgba(0,245,160,0.3); color: var(--green); }
+/* MOBILE */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .wrap { padding: 32px 20px; }
+  .hero { padding: 60px 24px; }
+  .mod-title { font-size: 36px; }
+}
+.mob-btn { display: none; position: fixed; top: 14px; left: 14px; z-index: 200; background: var(--surface); border: 1px solid var(--border); width: 38px; height: 38px; align-items: center; justify-content: center; cursor: pointer; color: var(--text); font-size: 16px; }
+@media (max-width: 768px) { .mob-btn { display: flex; } }
+</style>
+</head>
+<body>
+
+<button class="mob-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-main">AI FUNDAMENTALS</div>
+    <div class="logo-sub">// self-paced · 2025</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Введение</div>
+    <div class="nav-item active" onclick="go('hero',this)"><span class="nav-num">00</span> Обложка <span class="nav-check">◆</span></div>
+    <div class="nav-item" onclick="go('intro',this)"><span class="nav-num">01</span> История & Пионеры <span class="nav-check"></span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Теория</div>
+    <div class="nav-item" onclick="go('concepts',this)"><span class="nav-num">02</span> Ключевые концепции <span class="nav-check"></span></div>
+    <div class="nav-item" onclick="go('tools',this)"><span class="nav-num">03</span> Топ ИИ-инструменты <span class="nav-check"></span></div>
+    <div class="nav-item" onclick="go('apply',this)"><span class="nav-num">04</span> Где и как применять <span class="nav-check"></span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Промптинг</div>
+    <div class="nav-item" onclick="go('prompting',this)"><span class="nav-num">05</span> Основы промптинга <span class="nav-check"></span></div>
+    <div class="nav-item" onclick="go('advanced',this)"><span class="nav-num">06</span> Продвинутые техники <span class="nav-check"></span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Проверка</div>
+    <div class="nav-item" onclick="go('quiz',this)"><span class="nav-num">07</span> Тест · 15 вопросов <span class="nav-check"></span></div>
+    <div class="nav-item" onclick="go('final',this)"><span class="nav-num">08</span> Финальное задание <span class="nav-check"></span></div>
+  </div>
+  <div class="progress-area">
+    <div class="prog-row"><span>ПРОГРЕСС</span><span id="pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- 00 HERO -->
+<div class="page active" id="page-hero">
+  <div class="hero">
+    <div class="hero-mesh"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-tag">self-paced online course</div>
+    <div class="hero-title">
+      <div class="ht1">ОСНОВЫ</div>
+      <div class="ht2">ИСКУССТВЕННОГО</div>
+      <div class="ht1">ИНТЕЛЛЕКТА</div>
+    </div>
+    <p class="hero-desc">Полный курс: от пионеров и терминологии до топ-инструментов 2025 года и мастерства промптинга. С практикой в каждом модуле.</p>
+    <div class="hero-pills">
+      <div class="pill"><span class="pnum">8</span> модулей</div>
+      <div class="pill"><span class="pnum">15</span> вопросов в тесте</div>
+      <div class="pill"><span class="pnum">~3</span> часа контента</div>
+      <div class="pill"><span class="pnum">100%</span> практика</div>
+    </div>
+    <button class="btn-go" onclick="go('intro', document.querySelectorAll('.nav-item')[1])">Начать обучение →</button>
+  </div>
+</div>
+
+<!-- 01 PIONEERS -->
+<div class="page" id="page-intro">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 01</div>
+    <div class="mod-title">ИСТОРИЯ & ПИОНЕРЫ</div>
+    <p class="mod-desc">Кто создал ИИ, когда это произошло, и какие идеи заложили фундамент всего, что мы видим сегодня.</p>
+
+    <h2>Краткая история ИИ</h2>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-year">1950</div><div class="tl-text"><strong>Алан Тьюринг</strong> публикует «Вычислительные машины и разум». Предлагает Тест Тьюринга — проверить, может ли машина мыслить.</div></div>
+      <div class="tl-item"><div class="tl-year">1956</div><div class="tl-text"><strong>Дартмутская конференция</strong> — Джон Маккарти впервые использует термин «Artificial Intelligence». Официальное рождение ИИ как науки.</div></div>
+      <div class="tl-item"><div class="tl-year">1986</div><div class="tl-text"><strong>Backpropagation</strong> — Хинтон, Руммельхарт и Уильямс популяризируют алгоритм обратного распространения ошибки, ставший основой нейросетей.</div></div>
+      <div class="tl-item"><div class="tl-year">2012</div><div class="tl-text"><strong>AlexNet</strong> — сеть Алекса Крижевского побеждает на ImageNet с отрывом 10%. Начало эпохи глубокого обучения.</div></div>
+      <div class="tl-item"><div class="tl-year">2017</div><div class="tl-text"><strong>Transformer</strong> — Google публикует «Attention is All You Need». Архитектура, на которой построены GPT, Claude, Gemini.</div></div>
+      <div class="tl-item"><div class="tl-year">2022</div><div class="tl-text"><strong>ChatGPT</strong> выходит в публичный доступ — 100 млн пользователей за 2 месяца. ИИ становится массовым явлением.</div></div>
+      <div class="tl-item"><div class="tl-year">2025</div><div class="tl-text"><strong>Сегодня</strong> — reasoning-модели, ИИ-агенты, мультимодальность. ИИ интегрирован в большинство профессиональных инструментов.</div></div>
+    </div>
+
+    <div class="rule"></div>
+    <h2>Люди, изменившие всё</h2>
+    <div class="person-grid">
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Alan_Turing_Aged_16.jpg/200px-Alan_Turing_Aged_16.jpg" alt="Алан Тьюринг" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🧠</div>'">
+        </div>
+        <div class="person-name">Алан Тьюринг</div>
+        <div class="person-role">1912–1954<br>Основоположник ИИ</div>
+        <div class="person-fact">Создал теорию вычислений, предложил концепцию «мыслящей машины» и Тест Тьюринга.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/John_McCarthy_Stanford.jpg/200px-John_McCarthy_Stanford.jpg" alt="Джон Маккарти" onerror="this.parentElement.innerHTML='<div class=\'fb\'>💡</div>'">
+        </div>
+        <div class="person-name">Джон Маккарти</div>
+        <div class="person-role">1927–2011<br>Coined «AI»</div>
+        <div class="person-fact">Придумал термин «ИИ», создал язык LISP, организовал первую AI-конференцию в Дартмуте.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Geoffrey_Hinton_at_UBC.jpg/200px-Geoffrey_Hinton_at_UBC.jpg" alt="Джеффри Хинтон" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🔬</div>'">
+        </div>
+        <div class="person-name">Джеффри Хинтон</div>
+        <div class="person-role">р. 1947<br>«Крёстный отец ИИ»</div>
+        <div class="person-fact">Нобелевская премия по физике 2024. Пионер нейросетей. Ушёл из Google предупреждать об опасностях ИИ.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Yann_LeCun_-_2018_%28cropped%29.jpg/200px-Yann_LeCun_-_2018_%28cropped%29.jpg" alt="Ян ЛеКун" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🌐</div>'">
+        </div>
+        <div class="person-name">Ян ЛеКун</div>
+        <div class="person-role">р. 1960<br>Chief AI Scientist, Meta</div>
+        <div class="person-fact">Создал свёрточные нейросети (CNN). Нобелевский лауреат 2024. Скептик «AGI-паники».</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Sam_Altman_2019.jpg/200px-Sam_Altman_2019.jpg" alt="Сэм Альтман" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🚀</div>'">
+        </div>
+        <div class="person-name">Сэм Альтман</div>
+        <div class="person-role">р. 1985<br>CEO, OpenAI</div>
+        <div class="person-fact">Возглавил OpenAI в 2019. Вывел ChatGPT в массы. Один из самых влиятельных людей в технологиях.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Dario_Amodei_2022_%28cropped%29.jpg/200px-Dario_Amodei_2022_%28cropped%29.jpg" alt="Дарио Амодеи" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🛡️</div>'">
+        </div>
+        <div class="person-name">Дарио Амодеи</div>
+        <div class="person-role">р. 1983<br>CEO, Anthropic</div>
+        <div class="person-fact">Бывший VP Research OpenAI. Основал Anthropic — создателя Claude. Фокус на безопасности ИИ.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Ilya_Sutskever_2019.jpg/200px-Ilya_Sutskever_2019.jpg" alt="Илья Суцкевер" onerror="this.parentElement.innerHTML='<div class=\'fb\'>🔥</div>'">
+        </div>
+        <div class="person-name">Илья Суцкевер</div>
+        <div class="person-role">р. 1986<br>Со-основатель SSI</div>
+        <div class="person-fact">Со-основатель OpenAI, ключевой архитектор GPT. Основал Safe Superintelligence Inc. в 2024.</div>
+      </div>
+
+      <div class="person-card">
+        <div class="person-photo">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Demis_Hassabis_2017_%28cropped%29.jpg/200px-Demis_Hassabis_2017_%28cropped%29.jpg" alt="Демис Хасабис" onerror="this.parentElement.innerHTML='<div class=\'fb\'>⚡</div>'">
+        </div>
+        <div class="person-name">Демис Хасабис</div>
+        <div class="person-role">р. 1976<br>CEO, Google DeepMind</div>
+        <div class="person-fact">Нобелевская премия по химии 2024 за AlphaFold. CEO Google DeepMind.</div>
+      </div>
+
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">Ключевые источники</div>
+      <div class="callout-text">
+        <strong>Книги:</strong> «Жизнь 3.0» — Макс Тегмарк; «AI Superpowers» — Кай-Фу Ли; «The Alignment Problem» — Брайан Кристиан<br><br>
+        <strong>Курсы:</strong> fast.ai · deeplearning.ai (Andrew Ng) · MIT 6.S191<br><br>
+        <strong>Новости:</strong> The Decoder · AI Explained (YouTube) · Latent Space Podcast
+      </div>
+    </div>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Составьте своё «дерево ИИ»</div>
+      <div class="practice-desc">Исследуйте одного из пионеров подробнее:</div>
+      <ol class="steps">
+        <li>Выберите любого человека из списка выше</li>
+        <li>Найдите одно его интервью или статью (попросите ChatGPT найти ссылки)</li>
+        <li>Запишите: что создал / в чём главный вклад / с чем не согласны другие</li>
+        <li>Поделитесь с коллегой или запишите в заметки</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: знаете имена и можете обосновать, почему они важны</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('hero',document.querySelectorAll('.nav-item')[0])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('concepts',document.querySelectorAll('.nav-item')[2])">Следующий модуль →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 02 CONCEPTS -->
+<div class="page" id="page-concepts">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 02</div>
+    <div class="mod-title">КЛЮЧЕВЫЕ КОНЦЕПЦИИ</div>
+    <p class="mod-desc">Термины и идеи для уверенного разговора об ИИ.</p>
+
+    <h2>Иерархия понятий</h2>
+    <div class="hl" style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:2.4;">
+      <span style="color:var(--text); font-size:15px; font-family:'Syne',sans-serif; font-weight:700;">Искусственный интеллект (AI)</span><br>
+      <span style="color:var(--text-muted)">↓</span><br>
+      <span style="color:var(--violet)">Машинное обучение (ML)</span><br>
+      <span style="color:var(--text-muted)">↓</span><br>
+      <span style="color:var(--cyan)">Глубокое обучение (Deep Learning)</span><br>
+      <span style="color:var(--text-muted)">↓</span><br>
+      <span style="color:var(--pink)">Большие языковые модели (LLM)</span>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><div class="card-chip">AI</div><div class="card-title">Искусственный интеллект</div><div class="card-text">Любая технология, имитирующая когнитивные функции — распознавание, принятие решений, обучение.</div></div>
+      <div class="card"><div class="card-chip">ML</div><div class="card-title">Машинное обучение</div><div class="card-text">Алгоритмы, которые учатся на данных без явного программирования каждого правила.</div></div>
+      <div class="card"><div class="card-chip">DL</div><div class="card-title">Глубокое обучение</div><div class="card-text">ML с многослойными нейросетями. «Глубокими» из-за глубины слоёв. Основа всех LLM.</div></div>
+      <div class="card"><div class="card-chip">LLM</div><div class="card-title">Большие языковые модели</div><div class="card-text">GPT-4, Claude, Gemini. Обучены на огромных корпусах текста. Предсказывают следующий токен.</div></div>
+      <div class="card"><div class="card-chip">AGI</div><div class="card-title">Общий ИИ</div><div class="card-text">Гипотетический ИИ, способный решать любую интеллектуальную задачу как человек. Пока не существует.</div></div>
+      <div class="card"><div class="card-chip">RAG</div><div class="card-title">Retrieval-Augmented Gen.</div><div class="card-text">LLM ищет данные во внешней базе знаний перед ответом. Снижает галлюцинации.</div></div>
+    </div>
+
+    <h2>Типы обучения</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Тип</th><th>Суть</th><th>Пример</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Supervised</strong></td><td>Учится на размеченных данных: «вход → правильный ответ»</td><td>Фильтр спама, распознавание лиц</td></tr>
+          <tr><td><strong>Unsupervised</strong></td><td>Ищет скрытые структуры в неразмеченных данных</td><td>Сегментация клиентов</td></tr>
+          <tr><td><strong>Reinforcement</strong></td><td>Агент учится, получая награду/штраф за действия</td><td>AlphaGo, ChatGPT (RLHF)</td></tr>
+          <tr><td><strong>Self-supervised</strong></td><td>Сам создаёт разметку из данных (предсказывает слово)</td><td>GPT, BERT, Claude</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Важные термины</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Термин</th><th>Значение</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Токен</strong></td><td>Единица обработки текста (~4 символа). Стоимость API измеряется токенами.</td></tr>
+          <tr><td><strong>Контекстное окно</strong></td><td>Сколько токенов модель «помнит» за раз. Claude: до 200k токенов.</td></tr>
+          <tr><td><strong>Галлюцинация</strong></td><td>Когда модель уверенно говорит неправду. Самая известная проблема LLM.</td></tr>
+          <tr><td><strong>Температура</strong></td><td>Параметр случайности. 0 = точно. 1+ = креативно/непредсказуемо.</td></tr>
+          <tr><td><strong>Fine-tuning</strong></td><td>Дообучение базовой модели на специализированных данных.</td></tr>
+          <tr><td><strong>Embedding</strong></td><td>Числовое представление текста в многомерном пространстве. Основа семантического поиска.</td></tr>
+          <tr><td><strong>Multimodal</strong></td><td>Модель работает с несколькими типами данных: текст + изображение + аудио.</td></tr>
+          <tr><td><strong>Agent</strong></td><td>ИИ, способный самостоятельно планировать и выполнять многошаговые задачи.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Объясни термины своими словами</div>
+      <div class="practice-desc">Для каждого напишите одно-два предложения так, как объяснили бы руководителю без техбэкграунда:</div>
+      <ol class="steps">
+        <li>Галлюцинация ИИ — что это и почему проблема?</li>
+        <li>Чем LLM отличается от обычного поиска Google?</li>
+        <li>Что значит «контекстное окно» простыми словами?</li>
+        <li>Зачем нужен fine-tuning? Когда используют в бизнесе?</li>
+        <li>Что такое агентный ИИ? Чем он полезнее обычного чат-бота?</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: можете говорить об ИИ без жаргона — ключевой навык на собеседовании</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('intro',document.querySelectorAll('.nav-item')[1])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('tools',document.querySelectorAll('.nav-item')[3])">Следующий модуль →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 03 TOOLS -->
+<div class="page" id="page-tools">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 03</div>
+    <div class="mod-title">ТОП ИИ-ИНСТРУМЕНТЫ</div>
+    <p class="mod-desc">Ключевые ИИ-платформы 2025 года — кто за ними стоит, чем отличаются, когда выбирать какой.</p>
+
+    <h2>Языковые модели</h2>
+    <div class="tool-card">
+      <div class="tool-icon">🤖</div>
+      <div><div class="tool-name">ChatGPT</div><div class="tool-maker">OPENAI · GPT-4o, o3</div><div class="tool-desc">Самый известный ИИ-ассистент. GPT-4o — мультимодальный. o3 — reasoning-модель для сложных задач.</div><div class="tool-use"><strong>Лучше всего:</strong> широкий круг задач, coding, длинные тексты, плагины</div></div>
+      <span class="badge b-both">Free / Plus</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">⚡</div>
+      <div><div class="tool-name">Claude</div><div class="tool-maker">ANTHROPIC · 3.7 Sonnet, Opus</div><div class="tool-desc">200k токенов контекста, исключительная аналитика и письмо. Ориентирован на безопасность и точность.</div><div class="tool-use"><strong>Лучше всего:</strong> анализ документов, сложные инструкции, корпоративный контент</div></div>
+      <span class="badge b-both">Free / Pro</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">💎</div>
+      <div><div class="tool-name">Gemini</div><div class="tool-maker">GOOGLE DEEPMIND · 2.0 Flash, Ultra</div><div class="tool-desc">Нативная интеграция с Google Workspace. Deep Research — автономный ресёрч агент.</div><div class="tool-use"><strong>Лучше всего:</strong> экосистема Google, поиск + ИИ, видеоанализ</div></div>
+      <span class="badge b-both">Free / Advanced</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🔍</div>
+      <div><div class="tool-name">Perplexity AI</div><div class="tool-maker">PERPLEXITY INC.</div><div class="tool-desc">ИИ-поисковик: отвечает со ссылками на источники в реальном времени. Идеален для ресёрча.</div><div class="tool-use"><strong>Лучше всего:</strong> актуальные данные, ресёрч с источниками, быстрые факты</div></div>
+      <span class="badge b-both">Free / Pro</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🦙</div>
+      <div><div class="tool-name">Llama / Ollama</div><div class="tool-maker">META · Llama 3.3, 4 Scout</div><div class="tool-desc">Open-source. Запускается локально. Полная конфиденциальность — данные не уходят в сеть.</div><div class="tool-use"><strong>Лучше всего:</strong> конфиденциальные данные, кастомизация, разработка</div></div>
+      <span class="badge b-os">Open Source</span>
+    </div>
+
+    <h2>Генерация изображений</h2>
+    <div class="tool-card">
+      <div class="tool-icon">🎨</div>
+      <div><div class="tool-name">Midjourney</div><div class="tool-maker">MIDJOURNEY INC. · V7</div><div class="tool-desc">Самые «красивые» изображения по эстетике. V7 — фотореалистичные и художественные.</div><div class="tool-use"><strong>Лучше всего:</strong> маркетинг, арт, концепты, брендинг</div></div>
+      <span class="badge b-paid">Paid</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">✏️</div>
+      <div><div class="tool-name">DALL·E 3 / GPT-4o Images</div><div class="tool-maker">OPENAI · встроен в ChatGPT</div><div class="tool-desc">Лучшее понимание инструкций. Умеет добавлять текст на изображения — уникальная фича.</div><div class="tool-use"><strong>Лучше всего:</strong> точное следование промпту, баннеры с текстом</div></div>
+      <span class="badge b-both">Free / Plus</span>
+    </div>
+
+    <h2>Видео, аудио и другие</h2>
+    <div class="grid2">
+      <div class="card"><div class="card-chip">VIDEO</div><div class="card-title">Sora / Kling / Runway</div><div class="card-text">Генерация видео из текста. Sora (OpenAI) — до 20 сек. Kling — качество + доступность.</div></div>
+      <div class="card"><div class="card-chip">AUDIO</div><div class="card-title">ElevenLabs / Suno AI</div><div class="card-text">ElevenLabs — клонирование голоса. Suno — генерация музыки из текста. Уровень профессиональных студий.</div></div>
+      <div class="card"><div class="card-chip">CODE</div><div class="card-title">Cursor / GitHub Copilot</div><div class="card-text">Cursor — IDE с ИИ внутри. Copilot — плагин для VS Code. Автодополнение, рефакторинг.</div></div>
+      <div class="card"><div class="card-chip">AGENTS</div><div class="card-title">Manus / Operator</div><div class="card-text">ИИ-агенты, которые самостоятельно работают в браузере — исследуют, пишут, нажимают.</div></div>
+    </div>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Сравнительный тест «одна задача — три ИИ»</div>
+      <div class="practice-desc">Возьмите любую рабочую задачу и протестируйте минимум 3 инструмента:</div>
+      <ol class="steps">
+        <li>Выберите задачу: написать email, объяснить концепцию, составить план</li>
+        <li>Задайте одинаковый промпт в ChatGPT, Claude и Gemini</li>
+        <li>Оцените: точность, стиль, полнота, скорость, удобство</li>
+        <li>Запишите вывод: какой ИИ для каких задач подходит лично вам?</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: персональная карта ИИ-инструментов под ваш workflow</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('concepts',document.querySelectorAll('.nav-item')[2])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('apply',document.querySelectorAll('.nav-item')[4])">Следующий модуль →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 04 APPLY -->
+<div class="page" id="page-apply">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 04</div>
+    <div class="mod-title">КАК И ГДЕ ПРИМЕНЯТЬ</div>
+    <p class="mod-desc">Реальные кейсы по профессиям, задачам и сферам.</p>
+
+    <h2>По профессиям</h2>
+    <div class="grid2">
+      <div class="card"><div class="card-chip">HR / L&D</div><div class="card-title">Обучение и развитие</div><div class="card-text">Генерация учебных материалов, тестов, сценариев курсов. Анализ 360°. Разработка компетенций.</div><div class="tags"><span class="tag v">Claude</span><span class="tag c">ChatGPT</span></div></div>
+      <div class="card"><div class="card-chip">MARKETING</div><div class="card-title">Маркетинг и контент</div><div class="card-text">Тексты, заголовки, рассылки. Генерация изображений. A/B тесты. SEO. SMM.</div><div class="tags"><span class="tag v">Midjourney</span><span class="tag g">Suno</span></div></div>
+      <div class="card"><div class="card-chip">PRODUCT</div><div class="card-title">Продукт и стратегия</div><div class="card-text">Анализ конкурентов, синтез user research, PRD-документы, OKR, roadmap.</div><div class="tags"><span class="tag v">Claude</span><span class="tag c">Perplexity</span></div></div>
+      <div class="card"><div class="card-chip">SALES</div><div class="card-title">Продажи</div><div class="card-text">Персонализация питчей, подготовка к возражениям, анализ звонков, CRM-нотсы.</div><div class="tags"><span class="tag g">ChatGPT</span><span class="tag c">Gemini</span></div></div>
+      <div class="card"><div class="card-chip">LEGAL</div><div class="card-title">Юристы и финансы</div><div class="card-text">Анализ контрактов, поиск рисков, суммаризация документов.</div><div class="tags"><span class="tag v">Claude</span></div></div>
+      <div class="card"><div class="card-chip">DEV</div><div class="card-title">Разработка и данные</div><div class="card-text">Код, дебаггинг, SQL, автоматизация, документация, анализ данных.</div><div class="tags"><span class="tag c">Cursor</span><span class="tag g">Copilot</span></div></div>
+    </div>
+
+    <h2>По типу задач</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Задача</th><th>Инструмент</th><th>Почему</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Длинный документ</strong></td><td>Claude</td><td>200k контекст, качество письма</td></tr>
+          <tr><td><strong>Проверить факт</strong></td><td>Perplexity</td><td>Источники в реальном времени</td></tr>
+          <tr><td><strong>Картинка для поста</strong></td><td>DALL·E 3 в ChatGPT</td><td>Текст на картинке работает</td></tr>
+          <tr><td><strong>Написать код</strong></td><td>Cursor / Claude</td><td>Cursor — IDE, Claude — объяснения</td></tr>
+          <tr><td><strong>Резюмировать встречу</strong></td><td>Otter.ai / Gemini</td><td>Автотранскрипция + суммаризация</td></tr>
+          <tr><td><strong>Создать презентацию</strong></td><td>Gamma.app</td><td>Генерирует слайды автоматически</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">⚡ Главное правило применения ИИ</div>
+      <div class="callout-text">ИИ — не замена экспертизы, а <strong>усилитель</strong>. Чем лучше понимаете задачу — тем точнее промпт, тем ценнее результат.</div>
+    </div>
+
+    <h2>Ограничения</h2>
+    <ul>
+      <li><strong>Дата среза данных</strong> — модели не знают событий после обучения. Perplexity для актуального.</li>
+      <li><strong>Конфиденциальность</strong> — не вводите персональные данные и NDA-информацию в публичные чаты.</li>
+      <li><strong>Галлюцинации</strong> — всегда верифицируйте цифры, даты, имена и ссылки.</li>
+      <li><strong>Предвзятость (bias)</strong> — критически оценивайте ответы на чувствительные темы.</li>
+    </ul>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Аудит своего рабочего дня</div>
+      <div class="practice-desc">Найдите 5 задач для делегирования ИИ:</div>
+      <ol class="steps">
+        <li>Запишите всё, что делали последние 3 дня на работе</li>
+        <li>Отметьте: что занимало больше времени, но не требовало уникальной экспертизы?</li>
+        <li>Для каждой задачи найдите подходящий ИИ-инструмент из модуля 03</li>
+        <li>Оцените потенциальную экономию в часах/неделю</li>
+        <li>Выберите одну задачу и выполните её с ИИ прямо сегодня</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: персональный план внедрения ИИ с конкретными цифрами</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('tools',document.querySelectorAll('.nav-item')[3])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('prompting',document.querySelectorAll('.nav-item')[5])">Следующий модуль →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 05 PROMPTING -->
+<div class="page" id="page-prompting">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 05</div>
+    <div class="mod-title">ОСНОВЫ ПРОМПТИНГА</div>
+    <p class="mod-desc">Промпт — ваш интерфейс с ИИ. Качество промпта напрямую определяет качество результата.</p>
+
+    <div class="hl"><strong>Промпт (prompt)</strong> — текстовая инструкция языковой модели. Промптинг — искусство формулировать инструкции так, чтобы получить нужный результат.</div>
+
+    <h2>Анатомия хорошего промпта</h2>
+    <div class="grid2">
+      <div class="card"><div class="card-chip">ROLE</div><div class="card-title">Роль</div><div class="card-text">Кем должен выступать ИИ? «Ты — опытный HR-директор с 10 годами опыта»</div></div>
+      <div class="card"><div class="card-chip">CONTEXT</div><div class="card-title">Контекст</div><div class="card-text">Предыстория. «У нас стартап 50 человек, B2B-продажи, рынок СНГ»</div></div>
+      <div class="card"><div class="card-chip">TASK</div><div class="card-title">Задача</div><div class="card-text">Что нужно конкретно. «Напиши», «Проанализируй», «Составь список из 10 пунктов»</div></div>
+      <div class="card"><div class="card-chip">FORMAT</div><div class="card-title">Формат</div><div class="card-text">«В виде таблицы», «5 пунктов», «Не больше 150 слов», «Markdown»</div></div>
+      <div class="card"><div class="card-chip">EXAMPLES</div><div class="card-title">Примеры</div><div class="card-text">Покажите желаемый результат. «Вот пример того, что мне нравится: [...]»</div></div>
+      <div class="card"><div class="card-chip">CONSTRAINTS</div><div class="card-title">Ограничения</div><div class="card-text">«Без жаргона», «Не упоминай конкурентов», «Только на русском»</div></div>
+    </div>
+
+    <div class="rule"></div>
+    <h2>Плохо vs Хорошо</h2>
+
+    <div class="prompt-box">
+      <div class="prompt-lbl bad">✗ СЛАБЫЙ ПРОМПТ</div>
+      <div class="prompt-text">Напиши что-нибудь про онбординг</div>
+      <div class="prompt-why">// Нет роли, контекста, формата, цели. ИИ угадывает, чего вы хотите.</div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-lbl good">✓ СИЛЬНЫЙ ПРОМПТ</div>
+      <div class="prompt-text">Ты — опытный L&D-специалист в технологической компании. Нам нужно улучшить онбординг новых менеджеров (25–40 лет, опытные, но впервые в нашей компании). Составь чеклист для первых 30 дней: что сотрудник должен узнать, с кем познакомиться, какие задачи выполнить. Формат: 3 недели × 5–7 пунктов. Тон — деловой, без воды.</div>
+      <div class="prompt-why">// Роль → контекст → конкретная задача → формат → тон. Всё учтено.</div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-lbl bad">✗ СЛАБЫЙ ПРОМПТ</div>
+      <div class="prompt-text">Переведи текст</div>
+      <div class="prompt-why">// Какой? На какой язык? Формальный или разговорный стиль?</div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-lbl good">✓ СИЛЬНЫЙ ПРОМПТ</div>
+      <div class="prompt-text">Переведи следующий абзац с английского на русский. Аудитория — топ-менеджеры российских корпораций. Стиль: деловой, без разговорных выражений. Непереводимые термины (product-market fit) оставь в оригинале с объяснением в скобках. Текст: [...]</div>
+      <div class="prompt-why">// Язык, аудитория, стиль, инструкция для edge cases. Всё учтено.</div>
+    </div>
+
+    <h2>Универсальный шаблон</h2>
+    <div class="code-block">
+<span class="l">// ШАБЛОН ПРОМПТА</span>
+
+<span class="k">РОЛЬ:</span> <span class="s">Ты — [профессия] с [N] годами опыта в [области].</span>
+
+<span class="k">КОНТЕКСТ:</span> <span class="s">[Описание ситуации, компании, аудитории]</span>
+
+<span class="k">ЗАДАЧА:</span> <span class="s">[Конкретное действие + предмет]</span>
+
+<span class="k">ТРЕБОВАНИЯ:</span>
+  - <span class="s">[Требование 1]</span>
+  - <span class="s">[Требование 2]</span>
+  - <span class="s">[Ограничение]</span>
+
+<span class="k">ФОРМАТ:</span> <span class="s">[Структура ответа, объём, тон]</span>
+
+<span class="k">ПРИМЕР:</span> <span class="s">[Если есть — покажите желаемый результат]</span>
+    </div>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Перепиши 3 своих слабых промпта</div>
+      <div class="practice-desc">Вспомните 3 раза, когда ИИ дал неудовлетворительный ответ:</div>
+      <ol class="steps">
+        <li>Запишите оригинальный (слабый) промпт</li>
+        <li>Добавьте роль → контекст → задачу → формат → ограничения</li>
+        <li>Запустите улучшенный промпт и сравните результат</li>
+        <li>Зафиксируйте разницу в качестве</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: три рабочих шаблона под ваши реальные задачи</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('apply',document.querySelectorAll('.nav-item')[4])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('advanced',document.querySelectorAll('.nav-item')[6])">Следующий модуль →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 06 ADVANCED -->
+<div class="page" id="page-advanced">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 06</div>
+    <div class="mod-title">ПРОДВИНУТЫЕ ТЕХНИКИ</div>
+    <p class="mod-desc">Методы, которые отделяют опытного пользователя ИИ от новичка.</p>
+
+    <h2>Chain-of-Thought — думай вслух</h2>
+    <p>Попросите ИИ рассуждать пошагово. Снижает ошибки в логических задачах.</p>
+    <div class="code-block">
+<span class="c">// С Chain-of-Thought:</span>
+<span class="s">"Сколько нужно нанять, если команда растёт на 30% в квартал?
+<span class="k">Думай пошагово, покажи все шаги, потом дай финальный ответ."</span></span>
+    </div>
+
+    <h2>System Prompt</h2>
+    <p>Постоянный контекст для всех сообщений. Используйте в Custom GPT или Claude Projects.</p>
+    <div class="code-block">
+<span class="l">// System Prompt для L&D-ассистента:</span>
+<span class="s">Ты — ассистент по обучению и развитию компании Learning Hub.
+Всегда:
+- Профессиональный, но не формальный тон
+- Практичные советы, а не теория
+- Структура: заголовок → суть → действие
+- Спрашивай уточнения перед началом, если задача неясна
+- Отвечай на русском</span>
+    </div>
+
+    <h2>Мегапромпт</h2>
+    <div class="code-block">
+<span class="s">"Создай подробный промпт для составления KPI-системы
+отдела продаж SaaS-компании. Включи: контекст, задачу,
+формат вывода и примеры метрик."</span>
+    </div>
+
+    <h2>Разделение ролей</h2>
+    <div class="code-block">
+<span class="s">"Сначала — сторонник идеи [X]: 5 аргументов ЗА.
+Затем — критик: 5 аргументов ПРОТИВ.
+В конце — нейтральный вывод."</span>
+    </div>
+
+    <h2>Готовые шаблоны</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Задача</th><th>Шаблон</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Анализ документа</strong></td><td>«Сделай: 1) резюме в 3 предложениях, 2) список ключевых решений, 3) открытые вопросы»</td></tr>
+          <tr><td><strong>Email-ответ</strong></td><td>«Вежливый, но твёрдый отказ от [X], предложи альтернативу [Y]. Без лишних извинений»</td></tr>
+          <tr><td><strong>Brainstorm</strong></td><td>«20 нестандартных идей. Не фильтруй. После списка отметь 3 наиболее реалистичные»</td></tr>
+          <tr><td><strong>Ревью текста</strong></td><td>«Убери воду, активные глаголы, улучши структуру. Покажи ДО и ПОСЛЕ с объяснением»</td></tr>
+          <tr><td><strong>Подготовка к встрече</strong></td><td>«Возможные вопросы с их стороны, мои ключевые точки, что уточнить заранее»</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip"><strong>Pro tip:</strong> Сохраняйте лучшие промпты в Notion. Через месяц у вас будет библиотека, экономящая часы работы.</div>
+
+    <div class="practice">
+      <div class="practice-title">Задание: Создай библиотеку промптов</div>
+      <div class="practice-desc">Используйте продвинутые техники на практике:</div>
+      <ol class="steps">
+        <li>Возьмите реальный рабочий процесс (отчёты, 1on1, анализ)</li>
+        <li>Напишите System Prompt для персонального ассистента под него</li>
+        <li>Создайте 3 промпта с разными техниками (CoT, Few-Shot, итеративный)</li>
+        <li>Протестируйте каждый, доработайте по результатам</li>
+        <li>Оформите в документ «Мои ТОП-10 промптов»</li>
+      </ol>
+      <div class="practice-result">✓ РЕЗУЛЬТАТ: персональная библиотека промптов — ваш рабочий актив</div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('prompting',document.querySelectorAll('.nav-item')[5])">← Назад</button>
+      <button class="btn btn-primary" onclick="go('quiz',document.querySelectorAll('.nav-item')[7])">Перейти к тесту →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 07 QUIZ -->
+<div class="page" id="page-quiz">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 07</div>
+    <div class="mod-title">ТЕСТ ЗНАНИЙ</div>
+    <p class="mod-desc">15 вопросов по всем темам курса. Выберите ответ — получите объяснение.</p>
+    <div id="quiz-root"></div>
+  </div>
+</div>
+
+<!-- 08 FINAL -->
+<div class="page" id="page-final">
+  <div class="wrap">
+    <div class="mod-tag">Модуль 08</div>
+    <div class="mod-title">ФИНАЛЬНОЕ ЗАДАНИЕ</div>
+    <p class="mod-desc">Комплексная задача, объединяющая все темы. Идеально как портфолио-проект для собеседования.</p>
+
+    <div class="task-box">
+      <h3 style="color:var(--gold); margin-top:0;">"ИИ-стратегия для отдела"</h3>
+      <p>Вы — руководитель отдела. Подготовьте <strong>ИИ-стратегию внедрения</strong> для своего подразделения на следующий квартал.</p>
+      <div class="deliverable"><strong>1. Анализ текущих процессов</strong><br>5 ключевых процессов вашего отдела. Для каждого: насколько рутинный, сколько времени занимает, есть ли уже ИИ-решение.</div>
+      <div class="deliverable"><strong>2. Топ-3 точки внедрения ИИ</strong><br>3 задачи с максимальным потенциалом. Для каждой: какой инструмент, почему, ожидаемый эффект в часах/неделю.</div>
+      <div class="deliverable"><strong>3. Библиотека промптов (минимум 5)</strong><br>5 готовых промптов для частых задач по шаблону из модуля 05.</div>
+      <div class="deliverable"><strong>4. План обучения команды</strong><br>3 шага, сроки, форматы (воркшоп, документ, peer learning).</div>
+      <div class="deliverable"><strong>5. Риски и митигация</strong><br>3 риска (конфиденциальность, качество, зависимость) и как вы их снижаете.</div>
+      <div class="deliverable"><strong>6. KPI успеха</strong><br>3 измеримых показателя через 3 месяца.</div>
+    </div>
+
+    <h2>Рекомендации</h2>
+    <ul>
+      <li>Используйте Claude или ChatGPT как соавтора — но документ должен отражать вашу реальность</li>
+      <li>Объём: 2–4 страницы A4 или эквивалент в презентации</li>
+      <li>Формат: Google Doc, Notion, Confluence — что удобно для показа</li>
+      <li>Время: 2–4 часа сфокусированной работы</li>
+    </ul>
+
+    <div class="tip"><strong>Совет для собеседования:</strong> «Я прошёл курс по ИИ и разработал стратегию внедрения для отдела — вот документ». Сразу показывает знания и инициативность.</div>
+
+    <div class="cert" id="cert-box">
+      <div class="cert-label">CERTIFICATE OF COMPLETION</div>
+      <div class="cert-title">AI FUNDAMENTALS</div>
+      <div class="cert-desc">Основы искусственного интеллекта · 2025<br>История · Концепции · Инструменты · Применение · Промптинг · Тест · Финальный проект</div>
+      <div class="cert-score" id="cert-score"></div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn btn-ghost" onclick="go('quiz',document.querySelectorAll('.nav-item')[7])">← К тесту</button>
+      <button class="btn btn-primary" onclick="go('hero',document.querySelectorAll('.nav-item')[0])">↺ К началу</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+const pages = ['hero','intro','concepts','tools','apply','prompting','advanced','quiz','final'];
+const visited = new Set(['hero']);
+
+function go(id, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  visited.add(id);
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+function updateProgress() {
+  const pct = Math.round(visited.size / pages.length * 100);
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('pfill').style.width = pct + '%';
+}
+
+const Q = [
+  { q: "Кто впервые ввёл термин «Artificial Intelligence»?", opts: ["Алан Тьюринг","Джон Маккарти","Джеффри Хинтон","Марвин Минский"], ans: 1, expl: "Джон Маккарти предложил термин на Дартмутской конференции в 1956 году, которую сам и организовал." },
+  { q: "В каком году опубликована архитектура Transformer?", opts: ["2012","2015","2017","2020"], ans: 2, expl: "Google опубликовал «Attention is All You Need» в 2017 году. Это фундамент GPT, Claude, Gemini." },
+  { q: "Что такое «галлюцинация» языковой модели?", opts: ["Визуальный глюк интерфейса","Когда модель выдаёт ложную информацию с уверенностью","Слишком творческий ответ","Ошибка API при перегрузке"], ans: 1, expl: "Галлюцинация — когда LLM уверенно генерирует ложную информацию. Одна из ключевых проблем." },
+  { q: "RAG расшифровывается как...", opts: ["Random Augmented Generation","Retrieval-Augmented Generation","Recurrent Algorithm Generation","Real-time AI Generation"], ans: 1, expl: "RAG — LLM ищет релевантные данные во внешней базе перед ответом, снижая галлюцинации." },
+  { q: "Какой компанией создан Claude?", opts: ["OpenAI","Google DeepMind","Anthropic","Meta AI"], ans: 2, expl: "Claude создан Anthropic — компанией Дарио Амодеи с фокусом на безопасности ИИ." },
+  { q: "Что такое «температура» в настройках LLM?", opts: ["Нагрев серверов","Параметр случайности и креативности","Скорость генерации","Размер контекстного окна"], ans: 1, expl: "Температура: 0 — предсказуемые точные ответы, высокие значения — более случайные и креативные." },
+  { q: "Для какой задачи лучше всего подходит Perplexity AI?", opts: ["Генерация изображений","Написание кода","Поиск актуальной информации с источниками","Создание видео"], ans: 2, expl: "Perplexity ищет в реальном времени и приводит ссылки. Идеален для ресёрча." },
+  { q: "Что такое Fine-tuning?", opts: ["Настройка интерфейса","Дообучение базовой модели на специализированных данных","Улучшение промпта","Технология сжатия модели"], ans: 1, expl: "Fine-tuning — дополнительное обучение уже обученной модели на специфических данных для конкретной задачи." },
+  { q: "Какой инструмент известен точным следованием промпту и добавлением текста на изображения?", opts: ["Midjourney","Stable Diffusion","DALL·E 3","Adobe Firefly"], ans: 2, expl: "DALL·E 3 (встроен в ChatGPT) точно следует инструкциям и корректно добавляет текст на изображения." },
+  { q: "LLM расшифровывается как...", opts: ["Low Latency Machine","Large Language Model","Layered Learning Module","Linear Logic Matrix"], ans: 1, expl: "LLM (Large Language Model) — большая языковая модель, предсказывающая следующий токен." },
+  { q: "Что такое техника Chain-of-Thought?", opts: ["Цепочка промптов от разных пользователей","Просьба к модели рассуждать пошагово","Последовательное обращение к разным ИИ","Разбивка текста на части"], ans: 1, expl: "CoT — просите модель показать ход рассуждений. Значительно улучшает качество на логических задачах." },
+  { q: "Джеффри Хинтон получил Нобелевскую премию 2024 по...", opts: ["Математике","Информатике","Физике","Химии"], ans: 2, expl: "Хинтон и Хопфилд получили Нобелевскую премию по физике за открытия, сделавшие возможным машинное обучение." },
+  { q: "Контекстное окно LLM — это...", opts: ["Размер модели в ГБ","Максимальный объём текста, который модель учитывает в диалоге","Температура по умолчанию","Batch size при обучении"], ans: 1, expl: "Контекстное окно — количество токенов, учитываемых при генерации. У Claude — до 200k токенов." },
+  { q: "Что такое «мультимодальная» модель?", opts: ["Модель для нескольких стран","ИИ, работающий с разными типами данных (текст, изображение, аудио)","Система из нескольких моделей","Модель с несколькими языками"], ans: 1, expl: "Мультимодальная модель работает с несколькими типами данных. GPT-4o принимает изображения и отвечает голосом." },
+  { q: "Какой элемент наиболее важен в сильном промпте?", opts: ["Длина (чем длиннее — тем лучше)","Чёткая задача + контекст + формат ответа","Использование технических терминов","Обращение к модели по имени"], ans: 1, expl: "Сильный промпт: роль + контекст + конкретная задача + желаемый формат. Чёткость важнее длины." }
+];
+
+let cur = 0, score = 0, answered = false;
+
+function renderQuiz() {
+  const root = document.getElementById('quiz-root');
+  if (!root) return;
+  if (cur >= Q.length) { showResults(root); return; }
+  const q = Q[cur];
+  const L = ['A','B','C','D'];
+  let dots = '';
+  for (let i = 0; i < Q.length; i++) {
+    let c = 'qd';
+    if (i < cur) c += ' answered';
+    if (i === cur) c += ' current';
+    dots += `<div class="${c}"></div>`;
+  }
+  root.innerHTML = `
+    <div class="quiz-prog">${dots}</div>
+    <div class="q-num">ВОПРОС ${cur+1} / ${Q.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options" id="opts">
+      ${q.opts.map((o,i)=>`<div class="opt" id="o${i}" onclick="pick(${i})"><span class="opt-letter">${L[i]}</span>${o}</div>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-primary" id="bnext" onclick="nextQ()" disabled>
+        ${cur < Q.length-1 ? 'Следующий →' : 'Завершить тест →'}
+      </button>
+    </div>`;
+  answered = false;
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = Q[cur];
+  document.querySelectorAll('.opt').forEach(o => o.classList.add('disabled'));
+  document.getElementById('o'+i).classList.add(i===q.ans ? 'correct' : 'wrong');
+  if (i !== q.ans) document.getElementById('o'+q.ans).classList.add('correct');
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback show ' + (i===q.ans ? 'ok' : 'fail');
+  fb.innerHTML = `<strong>${i===q.ans ? '✓ Правильно!' : '✗ Неверно.'}</strong> ${q.expl}`;
+  if (i === q.ans) score++;
+  document.getElementById('bnext').disabled = false;
+}
+
+function nextQ() { cur++; renderQuiz(); }
+
+function showResults(root) {
+  const pct = Math.round(score / Q.length * 100);
+  let grade, gc;
+  if (pct >= 87) { grade='ОТЛИЧНО'; gc='var(--green)'; }
+  else if (pct >= 67) { grade='ХОРОШО'; gc='var(--cyan)'; }
+  else if (pct >= 47) { grade='УДОВЛЕТВОРИТЕЛЬНО'; gc='var(--gold)'; }
+  else { grade='НУЖНО ПОВТОРИТЬ'; gc='var(--red)'; }
+  root.innerHTML = `
+    <div class="results">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--text-muted);margin-bottom:12px;">РЕЗУЛЬТАТ ТЕСТА</div>
+      <div class="res-pct" style="color:${gc}">${pct}%</div>
+      <div class="res-grade">${grade}</div>
+      <div class="res-row">
+        <div class="res-stat"><div class="rn" style="color:var(--green)">${score}</div><div class="rl">ВЕРНЫХ</div></div>
+        <div class="res-stat"><div class="rn" style="color:var(--red)">${Q.length-score}</div><div class="rl">ОШИБОК</div></div>
+        <div class="res-stat"><div class="rn" style="color:var(--violet)">${Q.length}</div><div class="rl">ВСЕГО</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:32px;">
+        <button class="btn btn-ghost" onclick="resetQuiz()">↺ Пройти снова</button>
+        <button class="btn btn-primary" onclick="go('final',document.querySelectorAll('.nav-item')[8])">Финальное задание →</button>
+      </div>
+    </div>`;
+  const cs = document.getElementById('cert-score');
+  if (cs) cs.textContent = `Результат теста: ${pct}% · ${score}/${Q.length} верных ответов`;
+  visited.add('quiz');
+  updateProgress();
+}
+
+function resetQuiz() { cur=0; score=0; answered=false; renderQuiz(); }
+
+renderQuiz();
+updateProgress();
+</script>
+</body>
+</html>
